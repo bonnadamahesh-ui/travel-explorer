@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Travel Explorer</title>
+<style>
+body, html { margin:0; padding:0; font-family: Arial,sans-serif; color:white; }
+.page { display:none; width:100%; min-height:100vh; transition: all 0.5s ease; position:relative; background-size: cover; background-position: center; }
+.active { display:block; }
+.page::before { content:""; position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:0; }
+.page > * { position:relative; z-index:1; }
+
+h1,h2 { text-shadow:2px 2px 8px rgba(0,0,0,0.7); }
+
+button { padding:12px 25px; font-size:16px; cursor:pointer; border:none; border-radius:5px; background:#ff5e5e; color:white; margin:10px; transition:0.3s; }
+button:hover { background:#e04d4d; }
+
+.cards { display:flex; flex-wrap:wrap; gap:20px; justify-content:center; margin-top:20px; }
+.card { background: rgba(0,0,0,0.5); padding:15px; border-radius:10px; width:220px; text-align:center; transition: transform 0.3s, box-shadow 0.3s; cursor:pointer; }
+.card:hover { transform:translateY(-10px); box-shadow:0 10px 20px rgba(0,0,0,0.7); }
+
+.section { padding:50px 20px; border-radius:10px; margin:30px 10px; background: rgba(0,0,0,0.3); }
+#tripPlan { background: rgba(255,255,255,0.1); border: 2px solid #ff5e5e; padding:20px; margin:20px auto; border-radius:10px; max-width:600px; }
+#tripPlan h3 { color:#ffdd57; }
+
+iframe { width: 100%; height: 80vh; border:0; border-radius:10px; }
+</style>
+</head>
+<body>
+
+<!-- Welcome Page -->
+<div id="page1" class="page active" style="background-image:url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=80');">
+  <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%;">
+    <h1>Welcome to Travel Explorer</h1>
+    <button onclick="nextPage(2)">Start Journey</button>
+  </div>
+</div>
+
+<!-- Country Selection -->
+<div id="page2" class="page" style="background-image:url('https://images.unsplash.com/photo-1526779259212-7fef76c5e2c2?auto=format&fit=crop&w=1600&q=80');">
+  <div style="text-align:center; margin-top:50px;">
+    <h1>Select Your Country</h1>
+    <div class="cards" id="countryCards"></div>
+    <button onclick="prevPage(1)">Back</button>
+  </div>
+</div>
+
+<!-- State Selection -->
+<div id="page3" class="page" style="background-image:url('https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1600&q=80');">
+  <div style="text-align:center; margin-top:50px;">
+    <h1>Select Your State / Region</h1>
+    <div class="cards" id="stateCards"></div>
+    <button onclick="prevPage(2)">Back</button>
+  </div>
+</div>
+
+<!-- City Selection -->
+<div id="page4" class="page" style="background-image:url('https://images.unsplash.com/photo-1462899006636-339e08d1844e?auto=format&fit=crop&w=1600&q=80');">
+  <div style="text-align:center; margin-top:50px;">
+    <h1>Select Your City</h1>
+    <div class="cards" id="cityCards"></div>
+    <button onclick="prevPage(3)">Back</button>
+  </div>
+</div>
+
+<!-- City Details -->
+<div id="page5" class="page" style="background-color:#34495e;">
+  <h1 id="cityTitle" style="text-align:center; margin-top:20px;">City Name</h1>
+
+  <div class="section">
+    <h2>Popular Places</h2>
+    <div class="cards" id="popularPlaces"></div>
+  </div>
+
+  <div class="section">
+    <h2>Hidden Gems</h2>
+    <div class="cards" id="hiddenGems"></div>
+  </div>
+
+  <div class="section">
+    <h2>Local Food</h2>
+    <div class="cards" id="localFood"></div>
+  </div>
+
+  <div class="section">
+    <h2>Hotels & Restaurants</h2>
+    <div class="cards" id="hotels"></div>
+  </div>
+
+  <div class="section">
+    <h2>Trip Guides</h2>
+    <div class="cards" id="guides"></div>
+  </div>
+
+  <div style="text-align:center; margin:20px;">
+    <button onclick="planTrip()">Plan My Trip</button>
+  </div>
+
+  <div id="tripPlan" style="display:none;"></div>
+  <div style="text-align:center;"><button onclick="prevPage(4)">Back</button></div>
+</div>
+
+<!-- Map Page -->
+<div id="page6" class="page" style="background-color:#34495e;">
+  <h1 id="mapTitle" style="text-align:center; margin-top:20px;">Place Name</h1>
+  <iframe id="mapFrame"></iframe>
+  <div style="text-align:center;"><button onclick="prevPage(5)">Back</button></div>
+</div>
+
+<script>
+// Navigation
+const pages=[1,2,3,4,5,6];
+const nextPage=(num)=>{pages.forEach(p=>document.getElementById('page'+p).classList.remove('active')); document.getElementById('page'+num).classList.add('active');}
+const prevPage=(num)=>nextPage(num);
+
+// Data
+const countries={japan:"Japan", france:"France", usa:"USA", italy:"Italy", india:"India"};
+const states={japan:["Kyoto","Tokyo","Osaka"], france:["Ile-de-France","Provence","Normandy"], usa:["New York","California","Florida"], italy:["Lombardy","Tuscany","Sicily"], india:["Delhi","Rajasthan","Kerala"]};
+const cities={Kyoto:["Kyoto City"], Tokyo:["Tokyo City"], Osaka:["Osaka City"], "Ile-de-France":["Paris"], Provence:["Nice"], Normandy:["Rouen"], "New York":["New York City"], California:["Los Angeles"], Florida:["Miami"], Lombardy:["Milan"], Tuscany:["Florence"], Sicily:["Palermo"], Delhi:["New Delhi"], Rajasthan:["Jaipur"], Kerala:["Kochi"]};
+
+// City Data with coordinates
+const cityData={
+  "New Delhi": {
+    popular:[{name:"India Gate", lat:28.6129, lon:77.2295}],
+    hidden:[{name:"Hauz Khas Village", lat:28.5495, lon:77.1989}],
+    food:[{name:"Chaat", lat:28.6448, lon:77.2167}],
+    hotels:[{name:"The Leela", lat:28.5676, lon:77.2230}],
+    guides:[{name:"Ravi Kumar",contact:"+91 9876543210",address:"Delhi, India"}]
+  },
+  "Jaipur": {
+    popular:[{name:"Amber Fort", lat:26.9855, lon:75.8513}],
+    hidden:[{name:"Candle Bazaar", lat:26.9239, lon:75.8243}],
+    food:[{name:"Dal Baati", lat:26.9124, lon:75.7873}],
+    hotels:[{name:"Rambagh Palace", lat:26.9113, lon:75.8199}],
+    guides:[{name:"Priya Sharma",contact:"+91 9876543211",address:"Jaipur, Rajasthan"}]
+  },
+  "Kochi": {
+    popular:[{name:"Fort Kochi", lat:9.9667, lon:76.2431}],
+    hidden:[{name:"Mattancherry", lat:9.9667, lon:76.2443}],
+    food:[{name:"Kerala Sadya", lat:9.9661, lon:76.2427}],
+    hotels:[{name:"Brunton Boatyard", lat:9.9665, lon:76.2435}],
+    guides:[{name:"Anil Menon",contact:"+91 9876543212",address:"Kochi, Kerala"}]
+  }
+};
+
+// Populate country cards
+const countryCards=document.getElementById("countryCards");
+Object.keys(countries).forEach(c=>countryCards.innerHTML+=`<div class="card" onclick="selectCountry('${c}')">${countries[c]}</div>`);
+
+function selectCountry(c){
+  window.selectedCountry=c;
+  const stateCards=document.getElementById("stateCards"); 
+  stateCards.innerHTML="";
+  states[c].forEach(s=>stateCards.innerHTML+=`<div class="card" onclick="selectState('${s}')">${s}</div>`);
+  nextPage(3);
+}
+
+function selectState(s){
+  window.selectedState=s;
+  const cityCards=document.getElementById("cityCards"); 
+  cityCards.innerHTML="";
+  cities[s].forEach(c=>cityCards.innerHTML+=`<div class="card" onclick="selectCity('${c}')">${c}</div>`);
+  nextPage(4);
+}
+
+function selectCity(c){
+  window.selectedCity=c;
+  loadCityDetails(c);
+  nextPage(5);
+}
+
+// Load city details
+function loadCityDetails(city){
+  const data=cityData[city]; 
+  document.getElementById("cityTitle").innerText=city;
+  const populate=(id, items, extra=false)=>{
+    const container=document.getElementById(id); container.innerHTML="";
+    items.forEach(i=>{
+      if(extra){ 
+        container.innerHTML+=`<div class="card"><h3>${i.name}</h3><p>${i.contact}</p><p>${i.address}</p></div>`;
+      } else { 
+        if(i.lat && i.lon){
+          container.innerHTML+=`<div class="card" onclick="showMap(${i.lat},${i.lon},'${i.name}')"><h3>${i.name}</h3></div>`;
+        } else {
+          container.innerHTML+=`<div class="card"><h3>${i.name} (No Location)</h3></div>`;
+        }
+      }
+    });
+  }
+  populate("popularPlaces",data.popular);
+  populate("hiddenGems",data.hidden);
+  populate("localFood",data.food);
+  populate("hotels",data.hotels);
+  populate("guides",data.guides,true);
+}
+
+// Show Map in next page
+function showMap(lat, lon, name){
+  document.getElementById("mapTitle").innerText=name;
+  const mapURL = `https://www.openstreetmap.org/export/embed.html?bbox=${lon-0.01}%2C${lat-0.01}%2C${lon+0.01}%2C${lat+0.01}&layer=mapnik&marker=${lat}%2C${lon}`;
+  document.getElementById("mapFrame").src = mapURL;
+  nextPage(6);
+}
+
+// Plan Trip
+function planTrip(){
+  const data=cityData[window.selectedCity];
+  const itinerary=`<h3>Trip Plan for ${window.selectedCity}</h3>
+<p><strong>Morning:</strong> Visit Popular Places: ${data.popular.map(p=>p.name).join(", ")}</p>
+<p><strong>Lunch:</strong> Try Local Food: ${data.food.map(f=>f.name).join(", ")}</p>
+<p><strong>Afternoon:</strong> Explore Hidden Gems: ${data.hidden.map(h=>h.name).join(", ")}</p>
+<p><strong>Evening:</strong> Dinner at Hotels/Restaurants: ${data.hotels.map(h=>h.name).join(", ")}</p>
+<p><strong>Contact Trip Guide:</strong> ${data.guides.map(g=>g.name+" ("+g.contact+")").join(", ")}</p>`;
+  const tripDiv=document.getElementById("tripPlan"); 
+  tripDiv.innerHTML=itinerary; 
+  tripDiv.style.display="block";
+}
+</script>
+</body>
+</html>
